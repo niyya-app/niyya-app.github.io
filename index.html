@@ -579,7 +579,7 @@ const SB_URL = 'https://acalynsfttpchvnomjwb.supabase.co';
 const SB_KEY = 'sb_publishable_T_5D3wn6vD8BwY3qoKUVag_mj6j07BN'; // clé publique : les tables sont fermées, seules des fonctions liées au compte connecté y accèdent
 // Ancienne NIYYA perso (lien secret) : uniquement pour importer ses anciennes données
 const OLD_URL = 'https://hpoobvjzljqgwvthqsup.supabase.co', OLD_KEY = 'sb_publishable_R8-zQ-ChqIXGuSunVlrREw_EsYrROWo';
-const VERSION='20261123-143550'; // remplacé automatiquement à chaque publication (deploy-niyya.sh)
+const VERSION='20261203-064546'; // remplacé automatiquement à chaque publication (deploy-niyya.sh)
 let LS = { jours:'nya_jours', cfg:'nya_cfg', dirty:'nya_dirty', ui:'nya_ui' }; // préfixés par l'id utilisateur après connexion
 
 /* ---------- Option « Mosquée An-Nour, Hérouville-Saint-Clair » : calendrier annuel (Mawaqit, 12/10/2026) ----------
@@ -1752,7 +1752,7 @@ function blank(){ return { p:{}, cig:[], sport:false, repos:false, coran:false, 
   sadaqa:[], envies:0, fruits:0, eau:0, aime:false, sports:[], nafl:{}, jumua:false, ghusl:false, jeune:'', tarawih:false, juz:0, jeuneNafl:false, reussite:'', ameliorer:'', poids:null, u:0 }; }
 function J(k){ k=k||S.sel; if(!S.jours[k]) S.jours[k]=blank(); else S.jours[k]=Object.assign(blank(),S.jours[k]); return S.jours[k]; }
 function has(k){ const d=S.jours[k]; return !!(d && d.u); }
-function touch(k){ k=k||S.sel; if(LN&&!jourRempli(k)&&k===jourIn(lieuTz())) LN.cancel({notifications:[{id:idNotif(k,8)}]}).catch(()=>{}); J(k).u=Date.now(); S.dirty.add(k); saveLocal(); planPush(); clearTimeout(touch._r); touch._r=setTimeout(()=>{ try{ verifRecompenses(); }catch(e){} },600); }
+function touch(k){ k=k||S.sel; try{ widgetBientot(); }catch(e){} if(LN&&!jourRempli(k)&&k===jourIn(lieuTz())) LN.cancel({notifications:[{id:idNotif(k,8)}]}).catch(()=>{}); J(k).u=Date.now(); S.dirty.add(k); saveLocal(); planPush(); clearTimeout(touch._r); touch._r=setTimeout(()=>{ try{ verifRecompenses(); }catch(e){} },600); }
 function saveLocal(){ if(!S.uid) return; lsSet(LS.jours,S.jours); lsSet(LS.cfg,S.cfg); lsSet(LS.dirty,[...S.dirty]); }
 function cfgTouch(){ if(S.onbApercu) return; // aperçu de l'inscription : rien n'est enregistré
   S.cfg.u=Date.now(); S.cfgDirty=true; saveLocal(); planPush(); if(S.cfg.notifOn&&typeof pushMajParams==='function') pushMajParams(); }
@@ -1798,7 +1798,7 @@ async function pull(){
     if(r.maintenant){ try{ localStorage.setItem(kD,r.maintenant); if(complet) localStorage.setItem(kC,String(Date.now())); }catch(e){} }
     saveLocal(); setSync(S.invite?'local':'ok');
     if(S.dirty.size||S.cfgDirty) planPush();
-    if(!S.pret){ S.pret=true; try{ verifMosq(); }catch(e){} render(); compter(S.view||'jour'); if(NATIF){ natifBrancher(); planifierLocal(); } }
+    if(!S.pret){ S.pret=true; try{ verifMosq(); }catch(e){} render(); compter(S.view||'jour'); if(NATIF){ natifBrancher(); planifierLocal(); widgetBientot(); } }
     if(S.cfg.onb && !S.cfg.methodeAutoFaite && METHODE_PAYS[(S.cfg.lieu||{}).tz] && ['uoif',METHODE_PAYS[(S.cfg.lieu||{}).tz]].includes(S.cfg.priere.methode)){ S.cfg.methodeAutoFaite=true; if(methodeAuto()){ cfgTouch(); pushMajParams(); render(); toast('🕌 Horaires : '+((S.cfg.lieu||{}).tz==='Africa/Algiers'?'méthode officielle algérienne (18° / 17°)':'méthode Umm al-Qura (Arabie saoudite)'),4000); } else cfgTouch(); }
     if(S.ouvrirEnAttente && S.cfg.onb){ const c=S.ouvrirEnAttente; S.ouvrirEnAttente=null; ouvrir(c); } else if(!S._clicDemarrage){ S._clicDemarrage=true; [0,700,1500,3000,5000,8000].forEach(t=>setTimeout(lireClicNotif,t)); [400,1500,4000].forEach(t=>setTimeout(lireRecue,t)); } // au lancement : on regarde tout de suite quelle notification a été touchée else lireClicNotif();
     if(S.cfg.onb && !S._rappelVu && location.hash!=='#autotest'){ S._rappelVu=true; setTimeout(()=>{ if(document.getElementById('sheetBg').classList.contains('on')) return; if(!demanderGenre()) proposerRappels(false); },2500); } // d'abord homme/femme (une fois), sinon la proposition des rappels
@@ -4966,6 +4966,15 @@ const LN=!NATIF?null:Capacitor.registerPlugin?Capacitor.registerPlugin('LocalNot
   const P='LocalNotifications', call=m=>o=>Capacitor.nativePromise(P,m,o||{});
   return { schedule:call('schedule'), getPending:call('getPending'), cancel:call('cancel'), checkPermissions:call('checkPermissions'), requestPermissions:call('requestPermissions'), createChannel:call('createChannel'), addListener:(ev,cb)=>Capacitor.addListener(P,ev,cb) };
 })();
+/* 📱 Widget iPhone (WidgetKit) : prochaine prière, suivi du jour, verset et mindset, partagés avec l'extension (App Group) */
+const WG=!NATIF?null:Capacitor.registerPlugin?Capacitor.registerPlugin('NiyyaWidget'):{maj:o=>Capacitor.nativePromise('NiyyaWidget','maj',o)};
+let _wgT=null; function widgetBientot(){ if(!WG) return; clearTimeout(_wgT); _wgT=setTimeout(widgetMaj,800); }
+async function widgetMaj(){ if(!WG||!S.cfg||!S.cfg.onb) return; try{
+  const tz=lieuTz(), Q=await quotLocal(), k0=jourIn(tz), jours=[];
+  for(let i=-1;i<4;i++){ const k=addDays(k0,i), t=timesOf(k), q=Q[k]||{}, d=S.jours[k]||{};
+    jours.push({k, p:PRAYERS.map(p=>({k:p.k, n:dateOf(k).getDay()===5&&p.k==='dhuhr'?'Joumouʿa':p.n, t:dateTz(k,t[p.i],tz).getTime()})), st:Object.assign({},d.p||{}), v:(q.v||[]).slice(0,5), m:q.m||null}); }
+  await WG.maj({data:JSON.stringify({v:1, lieu:lieuNom(), tz, jours, maj:Date.now()})});
+}catch(e){} }
 function dateTz(k,min,tz){ // jour k + minute « heure de la ville » → instant réel
   const [y,m,d]=k.split('-').map(Number); let ms=Date.UTC(y,m-1,d,0,0)+min*60e3;
   for(let i=0;i<2;i++){ const vu=minIn(new Date(ms),tz); let ec=vu-min; if(ec>720) ec-=1440; if(ec<-720) ec+=1440; ms-=ec*60e3; }
@@ -5026,7 +5035,7 @@ async function planifierLocal(){
 const sonPriere=pk=>((S.cfg.adhanSons||{})[pk])||'adhan';
 function choisirSon(pk,v){ S.cfg.adhanSons=Object.assign({},S.cfg.adhanSons,{[pk]:v}); cfgTouch(); planifierBientot(); render(); }
 const jourRempli=k=>{ const d=S.jours[k]; return !!(d&&d.u); };
-let _planT=null; function planifierBientot(){ if(!LN) return; clearTimeout(_planT); _planT=setTimeout(planifierLocal,1500); }
+let _planT=null; function planifierBientot(){ widgetBientot(); if(!LN) return; clearTimeout(_planT); _planT=setTimeout(planifierLocal,1500); }
 async function natifEtat(){ if(!LN) return 'non'; try{ const p=await LN.checkPermissions(); return p.display==='denied'?'refus':(p.display==='granted'&&S.cfg.notifOn?'actif':'inactif'); }catch(e){ return 'inactif'; } }
 async function natifActiver(){ try{ const p=await LN.requestPermissions(); if(p.display!=='granted'){ await pushMajEtat(); return toast('Notifications refusées : autorise-les dans Réglages → Notifications → NIYYA',4000); } S.cfg.notifOn=true; S.cfg.exactRefuse=false; cfgTouch(); await planifierLocal(); await pushMajEtat(); render(); toast('🔔 Notifications activées'); }catch(e){ toast('Activation impossible : '+esc(e.message||e),5000); } }
 async function natifTest(){ try{ await LN.schedule({notifications:[{id:1999998,title:'🕌 Test de l\'adhan',body:"C'est l'heure de la prière. Qu'Allah l'accepte. 🤲",schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true},sound:'adhan.caf',channelId:'adhan',smallIcon:'ic_stat_niyya',extra:{tag:'priere-dhuhr'}}]}); toast('📨 Test dans 5 secondes : verrouille ton téléphone pour l\'entendre',4000); }catch(e){ toast('Échec du test',3000); } }
