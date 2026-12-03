@@ -579,7 +579,7 @@ const SB_URL = 'https://acalynsfttpchvnomjwb.supabase.co';
 const SB_KEY = 'sb_publishable_T_5D3wn6vD8BwY3qoKUVag_mj6j07BN'; // clé publique : les tables sont fermées, seules des fonctions liées au compte connecté y accèdent
 // Ancienne NIYYA perso (lien secret) : uniquement pour importer ses anciennes données
 const OLD_URL = 'https://hpoobvjzljqgwvthqsup.supabase.co', OLD_KEY = 'sb_publishable_R8-zQ-ChqIXGuSunVlrREw_EsYrROWo';
-const VERSION='20261203-064546'; // remplacé automatiquement à chaque publication (deploy-niyya.sh)
+const VERSION='20261203-070726'; // remplacé automatiquement à chaque publication (deploy-niyya.sh)
 let LS = { jours:'nya_jours', cfg:'nya_cfg', dirty:'nya_dirty', ui:'nya_ui' }; // préfixés par l'id utilisateur après connexion
 
 /* ---------- Option « Mosquée An-Nour, Hérouville-Saint-Clair » : calendrier annuel (Mawaqit, 12/10/2026) ----------
@@ -4972,9 +4972,9 @@ let _wgT=null; function widgetBientot(){ if(!WG) return; clearTimeout(_wgT); _wg
 async function widgetMaj(){ if(!WG||!S.cfg||!S.cfg.onb) return; try{
   const tz=lieuTz(), Q=await quotLocal(), k0=jourIn(tz), jours=[];
   for(let i=-1;i<4;i++){ const k=addDays(k0,i), t=timesOf(k), q=Q[k]||{}, d=S.jours[k]||{};
-    jours.push({k, p:PRAYERS.map(p=>({k:p.k, n:dateOf(k).getDay()===5&&p.k==='dhuhr'?'Joumouʿa':p.n, t:dateTz(k,t[p.i],tz).getTime()})), st:Object.assign({},d.p||{}), v:(q.v||[]).slice(0,5), m:q.m||null}); }
-  await WG.maj({data:JSON.stringify({v:1, lieu:lieuNom(), tz, jours, maj:Date.now()})});
-}catch(e){} }
+    jours.push({k, p:PRAYERS.map(p=>({k:p.k, n:dateOf(k).getDay()===5&&p.k==='dhuhr'?'Joumouʿa':p.n, t:dateTz(k,t[p.i],tz).getTime()})), st:Object.fromEntries(Object.entries(d.p||{}).filter(([x,y])=>typeof y==='string')), v:(q.v||[]).slice(0,5).filter(x=>Array.isArray(x)&&x.length>=2).map(x=>[String(x[0]),String(x[1])]), m:Array.isArray(q.m)?q.m.slice(0,2).map(String):null}); }
+  await WG.maj({data:JSON.stringify({v:1, lieu:String(lieuNom()||'NIYYA'), tz, jours, maj:Date.now()})}); diagNotif('widget : envoyé');
+}catch(e){ diagNotif('widget : '+(e.message||e)); } }
 function dateTz(k,min,tz){ // jour k + minute « heure de la ville » → instant réel
   const [y,m,d]=k.split('-').map(Number); let ms=Date.UTC(y,m-1,d,0,0)+min*60e3;
   for(let i=0;i<2;i++){ const vu=minIn(new Date(ms),tz); let ec=vu-min; if(ec>720) ec-=1440; if(ec<-720) ec+=1440; ms-=ec*60e3; }
