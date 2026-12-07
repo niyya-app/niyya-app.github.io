@@ -96,7 +96,9 @@ async function charger(){
     if(CLE && /PGRST202|schema cache|Could not find/.test((error.code||'')+error.message)){ app.innerHTML='<div class="auth"><div class="panel"><h2>⏳ Base pas encore installée</h2><p class="note">Le back-office est prêt, mais le code SQL n\'a pas encore été lancé dans Supabase (projet niyya → SQL Editor). Une fois fait, recharge cette page.</p></div></div>'; return; }
     if(CLE){ CLE=null; try{ localStorage.removeItem('nya_admin_k'); }catch(e){} return vLogin('Lien d\'accès invalide ou expiré.'); }
     if(/administrateur|42501/.test(error.message+error.code)) return vLogin('Ce compte n\'est pas administrateur.'); return vLogin('Erreur : '+error.message); }
-  D=data; (D.onglets||[]).sort((p,q)=>(+q.j30||0)-(+p.j30||0)); vDash();
+  D=data; (D.onglets||[]).sort((p,q)=>(+q.j30||0)-(+p.j30||0));
+  try{ const r=await sb.rpc('niyya_admin_invites',CLE?{p_cle:CLE}:{}); D.invites=r.error?null:r.data; }catch(e){ D.invites=null; } /* utilisateurs sans compte (SQL niyya-app-invites.sql) */
+  vDash();
 }
 async function annoncer(){
   const t=document.getElementById('anT').value.trim(), m=document.getElementById('anM').value.trim(), r=document.getElementById('anR');
@@ -175,6 +177,12 @@ function vDash(){
     <div class="panel"><h2>📍 Villes</h2><div class="sub">Ville choisie dans le questionnaire</div>
       <div class="tw"><table><tr><th>Ville</th><th>Comptes</th></tr>${(D.villes||[]).map(v=>`<tr><td>${esc(v.ville)}</td><td><b>${v.nb}</b></td></tr>`).join('')}</table></div></div>
   </div>
+  ${(()=>{ const I=D.invites; if(!I) return `<div class="panel"><h2>📱 Utilisateurs sans compte</h2><p class="note">Compteur pas encore installé (SQL niyya-app-invites.sql à lancer dans Supabase).</p></div>`;
+    return `<div class="panel"><h2>📱 Utilisateurs sans compte</h2><div class="sub">Appli iPhone en mode « Continuer sans compte » · compteur anonyme (ville choisie, aucune donnée de pratique), à partir de la version 1.1</div>
+    <div class="kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0">
+      ${[['👥 Appareils',I.total],['🌟 Actifs 24 h',I.actifs_jour],['📅 Actifs 7 j',I.actifs_7j],['🆕 Nouveaux 7 j',I.nouveaux_7j],['🔁 Revenus (2 j et +)',I.revenus],['✅ Ont créé un compte',I.convertis]].map(([l,v])=>`<div class="panel" style="margin:0;padding:10px"><div class="sub" style="margin:0">${l}</div><div style="font-size:1.5rem;font-weight:800">${v??0}</div></div>`).join('')}</div>
+    <div class="two"><div class="tw"><table><tr><th>Pays</th><th>Appareils</th></tr>${(I.pays||[]).map(v=>`<tr><td>${esc(v.pays)}</td><td><b>${v.nb}</b></td></tr>`).join('')||'<tr><td colspan="2" class="note">Aucun pour l\'instant</td></tr>'}</table></div>
+    <div class="tw"><table><tr><th>Ville</th><th>Pays</th><th>Appareils</th></tr>${(I.villes||[]).map(v=>`<tr><td>${esc(v.ville)}</td><td>${esc(v.pays||'')}</td><td><b>${v.nb}</b></td></tr>`).join('')||'<tr><td colspan="3" class="note">Aucun pour l\'instant</td></tr>'}</table></div></div></div>`; })()}
   <div class="panel"><h2>🔔 Notifications</h2><div class="sub">${D.abonnes_notifs??'—'} téléphone${(D.abonnes_notifs||0)>1?'s':''} abonné${(D.abonnes_notifs||0)>1?'s':''} · envoyées et ouvertes par type (anonyme, à partir du 17/10/2026)</div>
     <div class="tw"><table><tr><th>Type</th><th>Envoyées 7 j</th><th>Ouvertes 7 j</th><th>Taux 7 j</th><th>Envoyées 30 j</th><th>Ouvertes 30 j</th><th>Taux 30 j</th></tr>
     ${(D.notifs||[]).map(n=>{ const tx=(o,e)=>e?Math.round(o/e*100)+' %':'—'; return `<tr><td>${esc(({priere:'🕌 Prières (adhan + verset)',hadith:'📜 Hadith du jour',mindset:'💡 Mindset du jour',recap:'📊 Récap du dimanche',annonce:'📣 Annonces'})[n.type]||n.type)}</td><td>${n.envoi_j7}</td><td>${n.ouvert_j7}</td><td><b>${tx(n.ouvert_j7,n.envoi_j7)}</b></td><td>${n.envoi_j30}</td><td>${n.ouvert_j30}</td><td><b>${tx(n.ouvert_j30,n.envoi_j30)}</b></td></tr>`; }).join('')}</table></div>
@@ -188,7 +196,7 @@ function vDash(){
   <div class="panel"><h2>👥 Utilisateurs</h2><div class="sub">Comptes, du plus récent au plus ancien — aucune donnée personnelle de pratique n'est affichée</div>
     <div class="tw"><table><tr><th>Prénom</th><th>E-mail</th><th>Inscrit le</th><th>Questionnaire</th><th>Ville</th><th>Jours remplis</th><th>Dernière activité</th><th>🔔 Notifs</th><th>💌 Invité par</th><th>💌 A invité</th></tr>
     ${(D.utilisateurs||[]).map(u=>`<tr><td><b>${esc(u.prenom)}</b></td><td>${esc(u.email)}</td><td>${esc(u.inscrit)}</td><td>${u.questionnaire?'<span class="ok">✓</span>':'<span class="ko">✗</span>'}</td><td>${esc(u.ville)}</td><td>${u.jours}</td><td>${esc(u.derniere||'—')}</td><td>${u.notifs?'<span class="ok">✓ activées</span>':'<span class="ko">✗</span>'}</td><td>${esc(parrainDe(u))}</td><td>${filleuls(u)||''}</td></tr>`).join('')}</table></div>
-    <p class="note">ℹ️ NIYYA n'est pas sur l'App Store : il n'existe donc pas de « téléchargements » au sens strict. Les meilleurs indicateurs sont les <b>comptes créés</b> et les <b>ouvertures depuis l'icône</b> (personnes qui ont ajouté NIYYA à leur écran d'accueil). Les clics et les actifs par jour sont comptés de façon anonyme, à partir du 15/10/2026.</p></div>`;
+    <p class="note">ℹ️ NIYYA est sur l'App Store depuis le 25/11/2026 : les <b>téléchargements</b> se voient dans App Store Connect → Analyses. Ici : les <b>comptes créés</b>, les <b>utilisateurs sans compte</b> de l'appli iPhone et les <b>ouvertures depuis l'icône</b>. Les clics et les actifs par jour sont comptés de façon anonyme, à partir du 15/10/2026.</p></div>`;
 }
 (async function(){
   if(!window.supabase){ app.innerHTML='<p class="note">Impossible de joindre le serveur.</p>'; return; }

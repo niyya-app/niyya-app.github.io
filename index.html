@@ -579,7 +579,7 @@ const SB_URL = 'https://acalynsfttpchvnomjwb.supabase.co';
 const SB_KEY = 'sb_publishable_T_5D3wn6vD8BwY3qoKUVag_mj6j07BN'; // clé publique : les tables sont fermées, seules des fonctions liées au compte connecté y accèdent
 // Ancienne NIYYA perso (lien secret) : uniquement pour importer ses anciennes données
 const OLD_URL = 'https://hpoobvjzljqgwvthqsup.supabase.co', OLD_KEY = 'sb_publishable_R8-zQ-ChqIXGuSunVlrREw_EsYrROWo';
-const VERSION='20261203-070726'; // remplacé automatiquement à chaque publication (deploy-niyya.sh)
+const VERSION='20261207-174730'; // remplacé automatiquement à chaque publication (deploy-niyya.sh)
 let LS = { jours:'nya_jours', cfg:'nya_cfg', dirty:'nya_dirty', ui:'nya_ui' }; // préfixés par l'id utilisateur après connexion
 
 /* ---------- Option « Mosquée An-Nour, Hérouville-Saint-Clair » : calendrier annuel (Mawaqit, 12/10/2026) ----------
@@ -1992,7 +1992,7 @@ function fluTextes(){ if(icoStyle()!=='C'||!document.documentElement.classList.c
     if(!S.pret) return base.apply(this,arguments);
     const memeVue=vueAvant===S.view+'|'+S.sel, avant=memeVue?barres().map(e=>e.style.width):null;
     try{ base.apply(this,arguments); }catch(e){ console.error(e); try{ diagNotif&&diagNotif('render : '+e.message); }catch(_){} app.innerHTML=`<div class="panel" style="text-align:center;margin-top:20px"><h2 style="justify-content:center">Un petit souci d'affichage</h2><div class="sub" style="margin:8px 0 14px">Tes données sont en sécurité. Reviens à l'écran Prière ou recharge l'appli.</div><button class="btn pri" onclick="S.view='accueil';render()">Revenir à Prière</button> <button class="btn" onclick="location.reload()">Recharger</button></div>`; return; }
-    try{ icones(); fluTextes(); }catch(e){} try{ clarifier(); }catch(e){} try{ a11y(); }catch(e){} try{ aides(); }catch(e){}
+    try{ icones(); fluTextes(); }catch(e){} try{ clarifier(); }catch(e){} try{ a11y(); }catch(e){} try{ aides(); }catch(e){} try{ invitePing(); }catch(e){}
     const cle=S.view+'|'+S.sel;
     if(!memeVue&&vueAvant!==null&&vueAvant.split('|')[0]!==S.view){ app.classList.remove('vEntre'); void app.offsetWidth; app.classList.add('vEntre'); }
     vueAvant=cle;
@@ -3590,6 +3590,15 @@ async function nouveauPass(){
   const {data,error}=await sb.auth.updateUser({password:pw}); if(error) return toast(authErr(error.message),4000);
   toast('🔐 Mot de passe enregistré'); history.replaceState(null,'',location.pathname); demarrer(data.user);
 }
+/* 📊 Utilisateurs SANS compte : compteur ANONYME (identifiant tiré au hasard sur l'appareil, ville choisie), 1 signal par jour */
+function invitePing(){ if(!S.invite||!sb||!S.cfg||!S.cfg.onb||invitePing.fait||location.hash==='#autotest') return; try{
+  const j=today(); if(lsGet('nya_inv_ping','')===j){ invitePing.fait=true; return; }
+  let id=lsGet('nya_inv_id',''); if(!id){ id=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)); lsSet('nya_inv_id',id); }
+  const L=S.cfg.lieu||{}, nom=String(L.nom||'').trim(), pays=enFrance(L)?'France':(nom.includes(',')?nom.split(',').pop().trim():'');
+  invitePing.fait=true;
+  sb.rpc('niyya_invite_ping',{p_id:id,p_ville:nom.split(',')[0].replace(/\s*\(\d+\)$/,'').trim()||null,p_pays:pays||null,p_plateforme:NATIF?'iphone':'web'})
+    .then(({error})=>{ if(!error) lsSet('nya_inv_ping',j); else invitePing.fait=false; },()=>{ invitePing.fait=false; });
+}catch(e){} }
 function demarrerInvite(){ lsSet('nya_invite',1); demarrer({id:'invite-local',email:'',invite:true}); }
 function demarrer(user){
   S.uid=user.id; S.email=user.email||''; S.invite=!!user.invite;
@@ -3601,6 +3610,7 @@ function demarrer(user){
     const gj=lsGet('nya_invite-l_jours',{})||{}, gc=lsGet('nya_invite-l_cfg',null);
     for(const [k,d] of Object.entries(gj)){ if(d&&d.u&&(!S.jours[k]||(d.u||0)>(S.jours[k].u||0))){ S.jours[k]=d; S.dirty.add(k); } }
     if(gc&&gc.onb&&!S.cfg.onb){ S.cfg=merge(DEF_CFG,gc); S.cfg.u=1; } /* réglages invités gardés seulement si le compte n'en a pas déjà */
+    try{ const iid=lsGet('nya_inv_id',''); if(iid&&sb) sb.rpc('niyya_invite_converti',{p_id:iid}).then(()=>{},()=>{}); }catch(e){}
     try{ localStorage.removeItem('nya_invite'); }catch(e){} saveLocal(); }
   S.view='jour'; S.sel=today(); // à chaque ouverture, on arrive sur « Aujourd'hui »
   S.pret=!!S.cfg.onb; S.sync='wait';
