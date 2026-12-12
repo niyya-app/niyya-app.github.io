@@ -579,7 +579,7 @@ const SB_URL = 'https://acalynsfttpchvnomjwb.supabase.co';
 const SB_KEY = 'sb_publishable_T_5D3wn6vD8BwY3qoKUVag_mj6j07BN'; // clé publique : les tables sont fermées, seules des fonctions liées au compte connecté y accèdent
 // Ancienne NIYYA perso (lien secret) : uniquement pour importer ses anciennes données
 const OLD_URL = 'https://hpoobvjzljqgwvthqsup.supabase.co', OLD_KEY = 'sb_publishable_R8-zQ-ChqIXGuSunVlrREw_EsYrROWo';
-const VERSION='20261207-174730'; // remplacé automatiquement à chaque publication (deploy-niyya.sh)
+const VERSION='20261212-103613'; // remplacé automatiquement à chaque publication (deploy-niyya.sh)
 let LS = { jours:'nya_jours', cfg:'nya_cfg', dirty:'nya_dirty', ui:'nya_ui' }; // préfixés par l'id utilisateur après connexion
 
 /* ---------- Option « Mosquée An-Nour, Hérouville-Saint-Clair » : calendrier annuel (Mawaqit, 12/10/2026) ----------
@@ -1255,7 +1255,7 @@ const BOOKS = {
   robbins:{t:'Anthony Robbins', c:'k-sunset'},
   kiyo:{t:'Père riche, père pauvre', c:'k-emerald'},
   ury:{t:'Comment négocier avec les personnes difficiles', c:'k-sky'},
-  manson:{t:'L\'art subtil de s\'en foutre', c:'k-pink'},
+  manson:{t:'Mark Manson', a:1, c:'k-pink'},
   hardy:{t:'L\'effet cumulé', c:'k-violet'},
   coelho:{t:'L\'Alchimiste', c:'k-magenta'},
   carnegie:{t:'Dale Carnegie', a:1, c:'k-teal'}, // affiché par son auteur (demande de Mehdi)
@@ -1266,12 +1266,11 @@ const BOOKS = {
   essentiel:{t:'Essentialisme', c:'k-pink'}, // Greg McKeown // Phil Knight, fondateur de Nike (Shoe Dog)
 };
 const MINDSET = [
-  ['robbins','C\'est dans tes moments de décision que se dessine ton destin.'],
   ['robbins','La qualité de ta vie dépend de la qualité des questions que tu te poses.'],
   ['robbins','On change pour de bon le jour où rester pareil devient plus douloureux que changer.'],
   ['robbins','Ce n\'est pas ce que tu fais de temps en temps qui façonne ta vie, c\'est ce que tu fais chaque jour.'],
   ['robbins','Ton état d\'esprit commence par ton corps : redresse-toi, respire, bouge.'],
-  ['robbins','Transforme tes « je devrais » en « je dois » : tu obtiens ce que tu exiges de toi-même.'],
+  ['robbins','Transforme tes « je devrais » en « je dois » : exige beaucoup de toi-même, puis remets le résultat à Allah.'],
   ['robbins','Le succès laisse des traces : trouve quelqu\'un qui a déjà réussi et modélise sa méthode.'],
   ['robbins','Une vraie décision coupe toutes les autres options.'],
   ['robbins','Les mots que tu choisis colorent tes émotions : parle-toi comme à un champion.'],
@@ -1304,7 +1303,7 @@ const MINDSET = [
   ['manson','Ce n\'est peut-être pas ta faute, mais c\'est ta responsabilité.'],
   ['manson','Dire non à beaucoup de choses, c\'est donner de la valeur à tes oui.'],
   ['manson','Accepter l\'inconfort est le prix de toute croissance.'],
-  ['manson','Méfie-toi de tes certitudes : on grandit en se remettant en question.'],
+  ['manson','Remets en question tes habitudes et tes jugements, jamais ta foi : c\'est ainsi qu\'on grandit.'],
   ['manson','Concentre-toi sur l\'ordinaire bien fait : c\'est là que se cache l\'extraordinaire.'],
   ['hardy','Petits choix intelligents + régularité + temps = résultats spectaculaires.'],
   ['hardy','Aucune journée isolée ne change ta vie. Toutes ensemble, elles changent tout.'],
@@ -1316,12 +1315,10 @@ const MINDSET = [
   ['hardy','Fais un peu plus que prévu : c\'est à ce moment-là que les autres abandonnent.'],
   ['hardy','Tu deviens la moyenne des personnes que tu fréquentes : choisis ton entourage.'],
   ['hardy','Prends 100 % de responsabilité de ta vie : zéro excuse, zéro victime.'],
-  ['coelho','Quand on veut vraiment quelque chose, tout semble s\'aligner pour nous aider à l\'obtenir.'],
   ['coelho','C\'est la possibilité de réaliser un rêve qui rend la vie intéressante.'],
   ['coelho','Le trésor est souvent là où tu as commencé ; le chemin t\'a rendu capable de le voir.'],
-  ['coelho','Écoute ton cœur : il sait où se trouve ton trésor.'],
+  ['coelho','Écoute ton cœur, éclairé par le Coran et la Sunnah : il t\'aide à voir ce qui compte vraiment.'],
   ['coelho','La peur de souffrir est pire que la souffrance elle-même.'],
-  ['coelho','Apprends à lire les signes : chaque jour en apporte de nouveaux.'],
   ['coelho','Avant la réalisation d\'un rêve, tu es testé sur tout ce que tu as appris en chemin.'],
   ['coelho','Maktoub : fais pleinement ta part, puis accepte ce qui est écrit.'],
   ['coelho','Ne laisse pas le confort te détourner de ta mission.'],
@@ -1368,7 +1365,7 @@ const MINDSET = [
   ['robbins','Agis massivement : une décision sans action n\'est qu\'un souhait.'],
   ['robbins','Change de stratégie si besoin, jamais de cap.'],
   ['robbins','Il est difficile d\'avoir peur et d\'être reconnaissant en même temps : choisis la gratitude.'],
-  ['robbins','Ta vie suit tes exigences : relève-les et elle suivra.'],
+  ['robbins','Relève tes exigences envers toi-même : l\'effort est entre tes mains, le résultat entre les mains d\'Allah.'],
   ['robbins','Chaque matin, demande-toi : « De quoi suis-je reconnaissant aujourd\'hui ? »'],
   ['robbins','Le progrès rend heureux : avance un peu chaque jour.'],
   ['robbins','Ce ne sont pas les événements qui te définissent, mais le sens que tu leur donnes.'],
@@ -1396,7 +1393,7 @@ const MINDSET = [
   ['manson','Tu n\'as pas besoin de te sentir exceptionnel pour vivre une bonne vie.'],
   ['manson','Sans accepter les non, il n\'y a pas de vrais oui.'],
   ['manson','L\'échec est une étape de l\'apprentissage, pas une identité.'],
-  ['manson','Ne cherche pas à être sûr de tout : cherche à avoir un peu moins tort chaque jour.'],
+  ['manson','Dans tes projets, ne cherche pas à être sûr de tout : cherche à avoir un peu moins tort chaque jour.'],
   ['manson','Ce qui a du sens n\'est pas toujours agréable sur le moment.'],
   ['manson','Mesure ta réussite à tes valeurs, pas aux applaudissements.'],
   ['manson','Te plaindre te rend impuissant ; agir te rend responsable.'],
@@ -3457,12 +3454,45 @@ function soutienCarte(F){
         :`<div class="h-sub" style="margin-top:10px;font-weight:800">🤍 Bientôt, tu pourras soutenir NIYYA ici.</div>`}
     </div>`;
 }
+/* Appli iPhone : soutien par achat intégré Apple (consommables 2 € / 5 € / 10 €) */
+const DON_IDS=['com.niyyaapp.ios.soutien2','com.niyyaapp.ios.soutien5','com.niyyaapp.ios.soutien10','com.niyyaapp.ios.soutien20','com.niyyaapp.ios.soutien50'];
+const DON_ICO={'com.niyyaapp.ios.soutien2':'☕','com.niyyaapp.ios.soutien5':'🍽️','com.niyyaapp.ios.soutien10':'💚','com.niyyaapp.ios.soutien20':'🌙','com.niyyaapp.ios.soutien50':'✨'};
+function donNatif(){ if(!NATIF) return null; if(!S._don) S._don=Capacitor.registerPlugin?Capacitor.registerPlugin('NiyyaDon'):{produits:()=>Capacitor.nativePromise('NiyyaDon','produits',{}),acheter:o=>Capacitor.nativePromise('NiyyaDon','acheter',o)}; return S._don; }
+function soutienNatifCarte(){
+  setTimeout(chargerDonNatif,0);
+  return `<div class="hero k-violet">
+      <div class="h-lbl">☕ Soutenir NIYYA</div>
+      <div style="font-size:1.05rem;font-weight:800;margin:6px 0 2px">Aide NIYYA à grandir</div>
+      <div class="h-sub">NIYYA est un projet indépendant, sans pub et sans investisseur. Si elle t’aide à prier à l’heure et à tenir tes bonnes habitudes, tu peux aider à la faire vivre.</div>
+      <div id="donNatif" class="h-sub" style="margin-top:12px;font-weight:800">Chargement…</div>
+    </div>`;
+}
+async function chargerDonNatif(){
+  const el=document.getElementById('donNatif'); if(!el) return;
+  try{
+    const r=await donNatif().produits(); const L=(r&&r.produits)||[];
+    if(!L.length){ el.textContent='🤍 Bientôt, tu pourras soutenir NIYYA ici.'; return; }
+    el.className='row'; el.style.cssText='gap:6px;margin-top:12px;flex-wrap:wrap';
+    el.innerHTML=L.map(p=>`<button class="btn sm" style="background:#fff;color:#6d28d9;border:none;flex:1;min-width:64px" onclick="acheterDonNatif('${esc(p.id)}',this)">${DON_ICO[p.id]||'💚'} ${esc(p.prix)}</button>`).join('');
+  }catch(e){ el.textContent='🤍 Le soutien est indisponible pour le moment.'; }
+}
+async function acheterDonNatif(id,b){
+  if(DON_IDS.indexOf(id)<0) return;
+  if(S._donEnCours) return; S._donEnCours=true; if(b) b.disabled=true;
+  try{
+    const r=await donNatif().acheter({id});
+    const e=r&&r.etat;
+    if(e==='ok'){ closeSheet(); coeurVert('Merci de faire vivre NIYYA','جَزَاكَ اللّٰهُ خَيْرًا'); }
+    else if(e==='attente') toast('⏳ Paiement en attente de validation');
+  }catch(err){ toast('Le paiement n’a pas abouti'); }
+  S._donEnCours=false; if(b) b.disabled=false;
+}
 function ouvrirDons(){
   compter('don');
   const A=DONS.asso, F=DONS.fondateur;
   openSheet(`<h3>💚 Soutenir NIYYA</h3>
-    <p class="muted" style="font-size:.84rem;font-weight:600;margin-bottom:14px">NIYYA est gratuite et sans publicité. Le paiement se fait sur un site sécurisé extérieur : NIYYA ne voit jamais tes coordonnées bancaires.</p>
-    ${soutienCarte(NATIF?{}:F)}
+    <p class="muted" style="font-size:.84rem;font-weight:600;margin-bottom:14px">${NATIF?'NIYYA est gratuite et sans publicité. Le paiement se fait par ton compte Apple : NIYYA ne voit jamais tes coordonnées bancaires.':'NIYYA est gratuite et sans publicité. Le paiement se fait sur un site sécurisé extérieur : NIYYA ne voit jamais tes coordonnées bancaires.'}</p>
+    ${NATIF?soutienNatifCarte():soutienCarte(F)}
     ${A.url?`<div class="hero k-emerald mt">
       <div class="h-lbl">🤲 Sadaqa à une association</div>
       <div style="font-size:1.05rem;font-weight:800;margin:6px 0 2px">${esc(A.nom||'Association à but non lucratif')}</div>
